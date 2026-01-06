@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BCR Soi Cầu Mini</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .app {
+      background: #020617;
+      padding: 20px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.6);
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 22px;
+    }
+    .buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    button {
+      flex: 1;
+      padding: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .player { background: #2563eb; color: white; }
+    .banker { background: #dc2626; color: white; }
+    .reset { background: #334155; color: white; margin-top: 10px; width: 100%; }
+    .history {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .cell {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+    .P { background: #2563eb; }
+    .B { background: #dc2626; }
+    .analysis {
+      margin-top: 15px;
+      background: #020617;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>🃏 BCR Soi Cầu Mini</h1>
+
+    <div class="buttons">
+      <button class="player" onclick="add('P')">Player</button>
+      <button class="banker" onclick="add('B')">Banker</button>
+    </div>
+
+    <div class="history" id="history"></div>
+
+    <div class="analysis" id="analysis">
+      👉 Nhập kết quả để soi cầu
+    </div>
+
+    <button class="reset" onclick="resetAll()">Reset bàn</button>
+  </div>
+
+  <script>
+    const history = [];
+
+    function add(v) {
+      history.push(v);
+      render();
+      analyze();
+    }
+
+    function render() {
+      const h = document.getElementById('history');
+      h.innerHTML = '';
+      history.slice(-30).forEach(i => {
+        const d = document.createElement('div');
+        d.className = 'cell ' + i;
+        d.innerText = i;
+        h.appendChild(d);
+      });
+    }
+
+    function analyze() {
+      const a = document.getElementById('analysis');
+      if (history.length < 3) {
+        a.innerText = '⏳ Chưa đủ dữ liệu';
+        return;
+      }
+
+      const last = history.slice(-5);
+      const streak = countStreak();
+
+      if (streak >= 3) {
+        a.innerText = `🔥 Cầu bệt ${history[history.length-1]} (${streak} tay) → Theo nhẹ`;
+        return;
+      }
+
+      if (isAlternating(last)) {
+        a.innerText = '🔁 Cầu 1–1 → Đánh luân phiên';
+        return;
+      }
+
+      if (isDouble(last)) {
+        a.innerText = '👥 Cầu 2–2 → Có thể theo';
+        return;
+      }
+
+      a.innerText = '⚠️ Cầu xấu / lắc → Nên đứng ngoài';
+    }
+
+    function countStreak() {
+      let c = 1;
+      for (let i = history.length - 1; i > 0; i--) {
+        if (history[i] === history[i - 1]) c++;
+        else break;
+      }
+      return c;
+    }
+
+    function isAlternating(arr) {
+      for (let i = 1; i < arr.length; i++) {
+        if (arr[i] === arr[i - 1]) return false;
+      }
+      return true;
+    }
+
+    function isDouble(arr) {
+      if (arr.length < 4) return false;
+      return arr[0] === arr[1] && arr[2] === arr[3] && arr[0] !== arr[2];
+    }
+
+    function resetAll() {
+      history.length = 0;
+      render();
+      document.getElementById('analysis').innerText = '👉 Nhập kết quả để soi cầu';
+    }
+  </script>
+</body>
+</html>
